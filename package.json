@@ -1,0 +1,30 @@
+{
+  "name": "squadsentinel-ai",
+  "version": "1.0.0",
+  "description": "Grounded Solana Treasury & Squads v4 Multisig Policy Agent + Zero-Dep stdio MCP Server powered live by CoinGecko API & Solana Mainnet RPC.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Tai Tran (@trantai2911)",
+  "bin": {
+    "squadsentinel": "./cli/squadsentinel.mjs",
+    "squadsentinel-mcp": "./mcp/server.mjs"
+  },
+  "scripts": {
+    "test": "node test/test-squadsentinel.mjs",
+    "audit": "node cli/squadsentinel.mjs --preset startup_runway_12m --format memo",
+    "mcp": "node mcp/server.mjs",
+    "mcp:smoke": "node cli/squadsentinel.mjs --mcp-smoke"
+  },
+  "keywords": [
+    "solana",
+    "coingecko",
+    "mcp-server",
+    "ai-agent",
+    "squads",
+    "treasury-management",
+    "defi"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

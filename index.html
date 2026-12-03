@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SquadSentinel AI — Grounded Solana Treasury &amp; Squads v4 Policy Agent</title>
+  <meta name="description" content="Grounded Solana DAO & startup treasury policy agent, Squads v4 TWAP rebalance drafter, and stdio MCP server powered live by CoinGecko API and Solana Mainnet RPC." />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div>
+        <div class="eyebrow">COINGECKO × SUPERTEAM · LONG TAIL: AI AGENTS TRACK</div>
+        <h1>SquadSentinel AI</h1>
+        <p class="subtitle">Grounded Solana Treasury &amp; Squads v4 Policy Agent — Zero ungrounded numbers, every figure traced to live Solana RPC slots &amp; CoinGecko pool reserves.</p>
+      </div>
+      <div class="topbar-actions">
+        <a class="pill-link" href="https://github.com/trantai2911-ai/squadsentinel-ai" target="_blank" rel="noopener">GitHub MIT + MCP Server</a>
+        <span id="anchorChip" class="anchor-chip">Epoch — · Slot —</span>
+      </div>
+    </header>
+
+    <section class="card control-grid">
+      <div class="field-group span-2">
+        <label for="presetSelect">Verified Solana Mainnet Vault Preset</label>
+        <select id="presetSelect"></select>
+      </div>
+      <div class="field-group span-2">
+        <label for="vaultInput">Custom Solana Vault / Squads Address (Base58)</label>
+        <input id="vaultInput" type="text" spellcheck="false" />
+      </div>
+
+      <div class="field-group">
+        <label for="policySelect">Treasury Policy Preset</label>
+        <select id="policySelect"></select>
+      </div>
+      <div class="field-group">
+        <label for="burnInput">Monthly Burn (USD)</label>
+        <input id="burnInput" type="number" min="1000" step="1000" />
+      </div>
+      <div class="field-group">
+        <label for="runwayInput">Min Runway (Months)</label>
+        <input id="runwayInput" type="number" min="1" max="60" step="1" />
+      </div>
+      <div class="field-group">
+        <label for="stableFloorInput">Min Stablecoin %</label>
+        <input id="stableFloorInput" type="number" min="5" max="95" step="1" />
+      </div>
+
+      <div class="field-group">
+        <label for="tokenCapInput">Max Single-Token %</label>
+        <input id="tokenCapInput" type="number" min="10" max="95" step="1" />
+      </div>
+      <div class="field-group">
+        <label for="impactInput">Max Pool Impact / Tranche %</label>
+        <input id="impactInput" type="number" min="0.1" max="5" step="0.05" />
+      </div>
+      <div class="field-group">
+        <label for="shockRange">SOL Market Stress Test: <strong id="shockLabel">0%</strong></label>
+        <input id="shockRange" type="range" min="-60" max="30" step="5" value="0" />
+      </div>
+      <div class="field-group">
+        <label for="cgKeyInput">Optional CoinGecko Pro Key (browser-only)</label>
+        <input id="cgKeyInput" type="password" placeholder="Optional x-cg-pro-api-key" autocomplete="off" />
+      </div>
+
+      <div class="run-bar span-4">
+        <span id="presetNote" class="muted">Select a live Mainnet vault or paste any Solana address to run the 4-step grounded agent loop.</span>
+        <button id="runBtn" class="primary-btn" type="button">Run Grounded Agent Audit</button>
+      </div>
+    </section>
+
+    <section id="errorBanner" class="error-banner hidden"></section>
+
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Total Vault NAV</div>
+        <div id="kpiNav" class="kpi-value">—</div>
+        <div id="kpiAccounts" class="kpi-sub">Waiting for audit…</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Stablecoin Runway</div>
+        <div id="kpiRunway" class="kpi-value">—</div>
+        <div id="kpiStablePct" class="kpi-sub">—</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Policy Guardrail Status</div>
+        <div id="kpiStatus" class="kpi-value">—</div>
+        <div id="kpiBreachCount" class="kpi-sub">—</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Proposed USDC Rebalance</div>
+        <div id="kpiRebalance" class="kpi-value">—</div>
+        <div id="kpiTranches" class="kpi-sub">—</div>
+      </div>
+    </section>
+
+    <section class="two-col">
+      <div class="card">
+        <h2>1. Agent Tool-Call Trace</h2>
+        <div id="traceList" class="trace-list"></div>
+      </div>
+      <div class="card">
+        <h2>2. Policy Guardrail Findings</h2>
+        <div id="breachList" class="breach-list"></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>3. Vault Holdings &amp; Deepest Pool Liquidity Sizing</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Asset</th>
+              <th class="num">Balance</th>
+              <th class="num">Price (USD)</th>
+              <th class="num">24h %</th>
+              <th class="num">Value (USD)</th>
+              <th class="num">Weight</th>
+              <th>Deepest DEX Pool</th>
+              <th class="num">Pool TVL</th>
+            </tr>
+          </thead>
+          <tbody id="holdingsBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="output-header">
+        <div class="tabs">
+          <button class="tab-btn active" data-tab="squads">Squads v4 Proposal JSON</button>
+          <button class="tab-btn" data-tab="memo">Governance Memo ([E1..En])</button>
+          <button class="tab-btn" data-tab="citations">Evidence Citation Ledger</button>
+        </div>
+        <div class="output-actions">
+          <button id="copyOutputBtn" class="ghost-btn" type="button">Copy Active View</button>
+          <button id="downloadJsonBtn" class="ghost-btn" type="button">Download Squads JSON</button>
+        </div>
+      </div>
+      <pre id="outputPre" class="output-pre"></pre>
+      <div id="citationsPanel" class="citations-panel hidden"></div>
+    </section>
+
+    <footer class="footer">
+      <span>MIT Open Source · Runs 100% client-side + includes zero-dep <code>mcp/server.mjs</code> stdio MCP server · <a href="https://github.com/trantai2911-ai/squadsentinel-ai" target="_blank" rel="noopener">View Source &amp; MCP Config</a></span>
+    </footer>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
